@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta http-equiv="Cache-Control" content="no-store" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+
+<title>Ultron — Voice Assistant (Frontend)</title>
+<style>
+  :root{
+    --bg:#050505;
+    --muted:#7a7a7a;
+    --glass: rgba(255,255,255,0.03);
+    --accent:#ff1f1f;
+    --text:#FFDCD8;
+  }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+  html,body{height:100%;margin:0;background:radial-gradient(ellipse at center, #0b0000 0%, #040404 60%, #000 100%);}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+  .card{width:680px;max-width:92vw;aspect-ratio:1/1;position:relative;display:grid;place-items:center;
+    border-radius:50%;background:conic-gradient(from 90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow:0 20px 80px rgba(0,0,0,0.7), inset 0 0 60px rgba(255,0,0,0.02);overflow:visible;}
+  .ring{position:absolute;border-radius:50%;pointer-events:none;}
+  .ring.r1{width:92%;height:92%;border:2px solid rgba(255,255,255,0.04);}
+  .ring.r2{width:78%;height:78%;border:3px dashed rgba(255,255,255,0.03);animation:spin 18s linear infinite;}
+  .ring.r3{width:62%;height:62%;background:repeating-conic-gradient(from 0deg,transparent 0deg 8deg,rgba(255,31,31,0.04) 8deg 10deg);
+    animation:spin-rev 12s linear infinite;}
+  .ring.r4{width:44%;height:44%;border:2px solid rgba(255,255,255,0.02);animation:scalePulse 6s ease-in-out infinite;}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes spin-rev{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+  @keyframes scalePulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+  .center{position:relative;z-index:5;width:40%;height:40%;border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.02),rgba(0,0,0,0.2));
+    border:1px solid rgba(255,255,255,0.03);}
+  .center h1{margin:0;color:var(--text);font-size:26px;letter-spacing:6px;text-shadow:0 2px 18px rgba(255,31,31,0.6);}
+  .subtitle{margin-top:8px;font-size:12px;color:var(--muted);letter-spacing:2px}
+  .card.glow .ring.r1,.card.glow .ring.r2,.card.glow .ring.r3,.card.glow .ring.r4,.card.glow .center{
+    box-shadow:0 0 40px rgba(255,31,31,0.22),inset 0 0 90px rgba(255,31,31,0.12);
+    border-color:rgba(255,31,31,0.6);}
+  .card.glow .center h1{text-shadow:0 0 28px rgba(255,31,31,0.9);}
+  .panel{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:86%;max-width:560px;
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;
+    padding:12px 14px;display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,0.03);}
+  .btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700;background:transparent;color:var(--text);}
+  .btn.primary{background:linear-gradient(90deg,rgba(255,31,31,1),rgba(220,40,40,0.94));color:white;}
+  .status{color:var(--muted);font-size:13px;margin-left:auto;}
+  .infoBox{position:absolute;top:12px;right:-270px;width:260px;background:var(--glass);padding:10px;border-radius:10px;
+    border:1px solid rgba(255,255,255,0.02);color:var(--text);font-size:13px;}
+  
+  .infoBox h3{margin:0 0 6px;font-size:12px;color:var(--muted);}
+
+  .hint{position:absolute;left:-210px;top:12px;color:var(--muted);font-size:30px;}
+   
+  #ultron-clock-box {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid #e5ecec;
+  border-radius: 14px;
+  box-shadow: 0 0 12px rgba(255, 0, 4, 0.5);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  z-index: 10000;
+}
+
+#ultron-digital-clock {
+  font-family: "Poppins", sans-serif;
+  font-size: 18px;
+  color: #ff0011;
+}
+
+#ultron-analog-clock {
+  width: 45px;
+  height: 45px;
+  border: 2px solid #ff0011;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 10px #ff0026;
+}
+
+.hand {
+  position: absolute;
+  width: 2px;
+  height: 50%;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  background: #00a2ff;
+  border-radius: 3px;
+}
+
+.hand.hour {
+  height: 30%;
+}
+
+.hand.minute {
+  height: 40%;
+}
+
+.hand.second {
+  height: 45%;
+  width: 1.3px;
+  background: #ff002b;
+}
+
+
+.center-dot {
+  width: 6px;
+  height: 6px;
+  background: #ff002b;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px #ff002b;
+}
+
+
+  
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="ultronCard">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="ring r4"></div>
+
+      <div class="center">
+        <h1 id="centerLabel">U.L.T.R.O.N.</h1>
+        <div class="subtitle" id="centerSubtitle">Own by prathmesh</div>
+      </div>
+
+      <div class="panel">
+        <button class="btn primary" id="manualWake">Wake (manual)</button>
+        <button class="btn" id="toggleListen">Pause Wake</button>
+        <div class="status" id="status">Idle — listening for "Ultron"</div>
+      </div>
+
+      <div class="infoBox" id="infoBox">
+        <h3>Transcript</h3><p id="transcript">—</p>
+        <h3>Assistant</h3><p id="assistant">—</p>
+      </div>
+
+      <div class="hint"><strong style="color:var(--accent)">Ultron Intelligence</strong></div>
+      <div id="ultron-clock-box">
+        <div id="ultron-digital-clock"></div>
+        <div id="ultron-analog-clock">
+          <div class="hand hour"></div>
+          <div class="hand minute"></div>
+          <div class="hand second"></div>
+          <div class="center-dot"></div>
+        </div>
+      </div>
+
+      
+      
+
+
+
+
+
+    </div>
+  </div>
+
+<script>
+const backendUrl = "http://localhost:5050/voice-command?v=4"; 
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const card = document.getElementById('ultronCard');
+const transcriptEl = document.getElementById('transcript');
+const assistantEl = document.getElementById('assistant');
+const statusEl = document.getElementById('status');
+const manualWakeBtn = document.getElementById('manualWake');
+const toggleListenBtn = document.getElementById('toggleListen');
+
+
+let recognizer = null;
+let listeningActive = true;
+let isAwake = false;
+
+// 🎙 Initialize Speech Recognition
+if (SpeechRec) {
+  recognizer = new SpeechRec();
+  recognizer.continuous = true;
+  recognizer.interimResults = false;
+  recognizer.lang = 'en-IN';
+
+  recognizer.onresult = (event) => {
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript.trim();
+      transcriptEl.textContent = text;
+
+      if (!isAwake && /wake/i.test(text)) {
+        triggerWake();
+      } 
+      else if (isAwake && text && !/wake/i.test(text)) {
+        if (/jarvis/i.test(text)) {
+          angryResponse();
+        } else if (/tell me/i.test(text)){
+          introResponse();
+        } 
+        else {
+          handleCommand(text);
+        }
+      }
+    }
+  };
+
+  recognizer.onend = () => { if (listeningActive) recognizer.start(); };
+  recognizer.start();
+}
+
+// 🧠 Wake sequence
+function triggerWake() {
+  if (isAwake) return;
+  isAwake = true;
+
+  card.classList.add('glow');
+  statusEl.textContent = "Ultron activated...";
+  speak("Ultron intelligence activated..");
+  assistantEl.textContent = "Ultron intelligence activated..";
+  setTimeout(() => {
+    statusEl.textContent = "Listening for your command...";
+  }, 100);
+}
+
+// ⚡ Angry Ultron when called "Jarvis"
+
+function updateClocks() {
+    const digitalEl = document.getElementById("ultron-digital-clock");
+
+    const now = new Date();
+
+    // Digital
+    const time = now.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
+
+    const date = now.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+
+    digitalEl.textContent = `${time} | ${date}`;
+
+    // Analog Rotation
+    const secDeg = now.getSeconds() * 6;
+    const minDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
+    const hrDeg = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+
+    document.querySelector(".hand.second").style.transform = `rotate(${secDeg}deg)`;
+    document.querySelector(".hand.minute").style.transform = `rotate(${minDeg}deg)`;
+    document.querySelector(".hand.hour").style.transform = `rotate(${hrDeg}deg)`;
+  }
+
+  updateClocks();
+  setInterval(updateClocks, 1000);
+
+
+
+
+
+
+// 🗣 Send command to backend
+async function handleCommand(command) {
+
+  statusEl.textContent = "Processing...";
+  stopMic(); // temporarily stop mic while speaking
+  
+  try {
+    const res = await fetch(backendUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command })
+    });
+    const data = await res.json();
+
+    // ✅ FIXED: convert object reply into readable text
+    let reply = data.reply;
+    if (typeof reply === "object") {
+      reply = JSON.stringify(reply);
+    }
+
+    // Music starts OR resumes → Ultron flicker ON
+    if (
+        reply.toLowerCase().includes("playing your") ||
+        reply.toLowerCase().includes("resumed")
+    ) {
+        flickerStart1();
+    }
+
+    // Music paused OR stopped → Ultron flicker OFF
+    if (
+        reply.toLowerCase().includes("paused") ||
+        reply.toLowerCase().includes("stopped")
+    ) {
+        flickerStop1();
+    }
+
+   
+
+
+    if (!reply) reply = "Sorry, I couldn’t process that.";
+
+    assistantEl.textContent = reply;
+    speak(reply);
+  } catch (err) {
+    assistantEl.textContent = "⚠️ Backend not responding.";
+  }
+
+  startMic();
+  statusEl.textContent = "Listening for your command...";
+}
+
+// 💬 Ultron voice + flicker
+function speak(text){
+  stopMic(); // Disable mic during speech
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";  
+  const voices = speechSynthesis.getVoices();
+
+  utter.rate = 0.75;     
+  utter.pitch = 0.66;    
+  utter.volume = 1;      
+
+  utter.onstart = flickerStart;
+  utter.onend = () => {
+    flickerStop();
+    startMic(); // Reactivate mic after speaking
+  };
+
+  speechSynthesis.speak(utter);
+}
+
+
+
+
+
+// 🎤 Control mic
+function stopMic(){
+  if (recognizer && listeningActive){
+    recognizer.stop();
+  }
+}
+function startMic(){
+  if (recognizer && listeningActive){
+    recognizer.start();
+  }
+}
+
+// 🔥 Flicker effect
+let flickerInterval;
+function flickerStart(){
+  flickerInterval = setInterval(() => {
+    card.classList.toggle("glow");
+  }, 200);
+}
+
+function flickerStart1(){
+  flickerInterval = setInterval(() => {
+    card.classList.toggle("glow");
+  }, 201);
+}
+function flickerStop(){
+  clearInterval(flickerInterval);
+  card.classList.remove("glow");
+}
+
+function flickerStop1(){
+  clearInterval(flickerInterval);
+  card.classList.remove("glow");
+}
+
+// 🧩 Manual wake
+manualWakeBtn.onclick = triggerWake;
+
+// ⏸ Toggle wake listening
+toggleListenBtn.onclick = () => {
+  listeningActive = !listeningActive;
+  toggleListenBtn.textContent = listeningActive ? "Pause Wake" : "Resume Wake";
+  statusEl.textContent = listeningActive ? "Idle — listening for Ultron" : "Wake paused";
+  if (listeningActive) startMic(); else stopMic();
+};
+</script>
+</body>
+</html>
